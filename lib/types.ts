@@ -48,6 +48,9 @@ export interface Project {
   };
   statusBreakdown?: ProjectStatusBreakdown;
   challenges?: ProjectChallenge[];
+  problemAndContext?: string;
+  keyDeliverables?: { title: string; description: string }[];
+  roadmap?: string[];
 }
 
 export interface Experience {

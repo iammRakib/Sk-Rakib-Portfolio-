@@ -1,11 +1,26 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, ShieldCheck, Clock, Layers } from "lucide-react";
+import Image from "next/image";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ShieldCheck,
+  Clock,
+  Layers,
+  AlertTriangle,
+  Lock,
+  CheckCircle2,
+} from "lucide-react";
 import { Metadata } from "next";
 import { projects } from "@/data/projects";
 import { siteConfig } from "@/data/site-config";
 import { Container } from "@/components/layout/Container";
 import { Badge } from "@/components/ui/Badge";
+import {
+  CareerOSVisual,
+  SpendWiseVisual,
+} from "@/components/home/ProjectVisuals";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -37,16 +52,21 @@ export async function generateMetadata({
 
 export default async function CaseStudyPage({ params }: PageProps) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const projectIndex = projects.findIndex((p) => p.slug === slug);
 
-  if (!project) {
+  if (projectIndex === -1) {
     notFound();
   }
+
+  const project = projects[projectIndex];
+  const prevProject = projectIndex > 0 ? projects[projectIndex - 1] : null;
+  const nextProject =
+    projectIndex < projects.length - 1 ? projects[projectIndex + 1] : null;
 
   return (
     <div className="py-16 md:py-24">
       <Container size="default">
-        {/* Back Link */}
+        {/* Navigation Breadcrumb */}
         <div className="mb-10">
           <Link
             href="/work"
@@ -58,7 +78,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         </div>
 
         {/* Case Study Header */}
-        <div className="border-b border-hairline pb-12 mb-12 space-y-6">
+        <header className="border-b border-hairline pb-12 mb-12 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-xs text-ink-faint">
               {`${project.number} //`}
@@ -91,11 +111,11 @@ export default async function CaseStudyPage({ params }: PageProps) {
           {/* Quick Facts Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-hairline font-mono text-xs">
             <div>
-              <div className="text-ink-faint">ROLE</div>
+              <div className="text-ink-faint">MY ROLE</div>
               <div className="mt-1 text-ink font-medium">{project.role}</div>
             </div>
             <div>
-              <div className="text-ink-faint">CONTEXT / CLIENT</div>
+              <div className="text-ink-faint">CLIENT / CONTEXT</div>
               <div className="mt-1 text-ink font-medium">
                 {project.clientOrContext}
               </div>
@@ -108,7 +128,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-ink underline inline-flex items-center gap-1"
+                    className="text-ink underline inline-flex items-center gap-1 hover:text-ink-muted"
                   >
                     <span>Live Site</span>
                     <ArrowUpRight className="w-3 h-3" />
@@ -119,14 +139,17 @@ export default async function CaseStudyPage({ params }: PageProps) {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-ink underline inline-flex items-center gap-1"
+                    className="text-ink underline inline-flex items-center gap-1 hover:text-ink-muted"
                   >
                     <span>GitHub</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </a>
                 )}
                 {project.isPrivateRepo && (
-                  <span className="text-ink-muted">Private Codebase</span>
+                  <span className="text-ink-muted inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Private Repository</span>
+                  </span>
                 )}
                 {!project.liveUrl && !project.repoUrl && !project.isPrivateRepo && (
                   <span className="text-ink-muted">Internal Client Scope</span>
@@ -134,69 +157,130 @@ export default async function CaseStudyPage({ params }: PageProps) {
               </div>
             </div>
           </div>
+        </header>
+
+        {/* Featured Visual Hero Presentation */}
+        <div className="mb-16">
+          {project.slug === "careeros" && (
+            <div className="border border-hairline overflow-hidden shadow-sm">
+              <CareerOSVisual />
+            </div>
+          )}
+
+          {project.slug === "spendwise" && (
+            <div className="border border-hairline overflow-hidden shadow-sm">
+              <SpendWiseVisual />
+            </div>
+          )}
+
+          {project.screenshots && project.screenshots.length > 0 && (
+            <div className="space-y-8">
+              {project.screenshots.map((shot, idx) => (
+                <figure
+                  key={idx}
+                  className="bg-surface border border-hairline overflow-hidden"
+                >
+                  <div className="relative w-full aspect-[16/10] bg-canvas">
+                    <Image
+                      src={shot.src}
+                      alt={shot.caption}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 896px"
+                      className="object-contain object-top p-2"
+                      priority={idx === 0}
+                    />
+                  </div>
+                  <figcaption className="p-4 border-t border-hairline font-mono text-xs text-ink-muted bg-canvas">
+                    <span className="text-ink font-semibold mr-2">{`Fig. ${idx + 1}`}</span>
+                    {shot.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Content Body */}
+        {/* Deep Dive Case Study Content */}
         <div className="space-y-16">
-          {/* Executive Overview */}
+          {/* Executive Summary */}
           <section className="space-y-4">
             <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-              Overview
+              Executive Summary
             </h2>
-            <p className="text-lg text-ink font-light leading-relaxed">
+            <p className="text-base sm:text-lg text-ink font-light leading-relaxed">
               {project.summary}
             </p>
+          </section>
 
-            {/* Individual vs Team Attribution */}
-            {project.teamContext && (
-              <div className="p-5 bg-surface border border-hairline mt-6 space-y-2">
-                <div className="font-mono text-xs uppercase tracking-wider text-ink font-semibold flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-ink" />
-                  <span>Contribution Attribution & Scope</span>
-                </div>
-                <p className="text-sm text-ink-muted font-light leading-relaxed">
-                  {project.teamContext}
-                </p>
+          {/* Problem & Purpose */}
+          {project.problemAndContext && (
+            <section className="space-y-4">
+              <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                Problem & Purpose
+              </h2>
+              <p className="text-base sm:text-lg text-ink-muted font-light leading-relaxed">
+                {project.problemAndContext}
+              </p>
+            </section>
+          )}
+
+          {/* Individual Role vs Team Scope */}
+          {project.teamContext && (
+            <section className="p-6 bg-surface border border-hairline space-y-2">
+              <div className="font-mono text-xs uppercase tracking-wider text-ink font-semibold flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-ink" />
+                <span>Verified Contribution Boundaries</span>
               </div>
-            )}
-          </section>
+              <p className="text-sm text-ink-muted font-light leading-relaxed">
+                {project.teamContext}
+              </p>
+            </section>
+          )}
 
-          {/* Key Implemented Capabilities & Highlights */}
-          <section className="space-y-4">
-            <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-              Key Technical Deliverables
-            </h2>
-            <ul className="space-y-3 text-sm text-ink-muted font-light">
-              {project.highlights.map((highlight, idx) => (
-                <li
-                  key={idx}
-                  className="p-4 bg-surface/50 border border-hairline flex items-start gap-3"
-                >
-                  <span className="font-mono text-xs text-ink font-semibold mt-0.5">
-                    {`0${idx + 1}.`}
-                  </span>
-                  <span className="leading-relaxed">{highlight}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {/* Key Deliverables */}
+          {project.keyDeliverables && project.keyDeliverables.length > 0 && (
+            <section className="space-y-6">
+              <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                Technical Deliverables & Contributions
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {project.keyDeliverables.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 bg-surface border border-hairline space-y-2"
+                  >
+                    <div className="font-mono text-xs font-semibold text-ink flex items-center gap-2">
+                      <span className="text-ink-faint">{`// 0${idx + 1}`}</span>
+                      <span>{item.title}</span>
+                    </div>
+                    <p className="text-xs text-ink-muted font-light leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
-          {/* Status Breakdown (Crucial for CareerOS) */}
+          {/* Status Breakdown (Mandatory for CareerOS v2) */}
           {project.statusBreakdown && (
-            <section className="space-y-6 p-6 md:p-8 bg-surface border border-hairline">
+            <section className="p-6 md:p-8 bg-surface border border-hairline space-y-6">
               <div>
-                <h2 className="font-mono text-xs uppercase tracking-widest text-ink font-semibold">
-                  Implementation Status & Verification Matrix
-                </h2>
-                <p className="text-xs text-ink-muted mt-1 font-light">
-                  Strictly separating completed and verified engineering from in-progress or mocked functionality.
+                <div className="flex items-center gap-2">
+                  <Badge variant="status-in-progress">In Progress</Badge>
+                  <h2 className="font-mono text-xs uppercase tracking-widest text-ink font-semibold">
+                    Architecture & Implementation Verification
+                  </h2>
+                </div>
+                <p className="text-xs text-ink-muted mt-2 font-light">
+                  Strictly delineating verified runtime implementation from mocked fallback adapters and future integrations.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-hairline">
                 <div className="space-y-3">
                   <div className="font-mono text-xs font-semibold text-ink flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-lime border border-ink" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-ink" />
                     <span>VERIFIED IMPLEMENTED</span>
                   </div>
                   <ul className="space-y-2 text-xs text-ink-muted font-mono">
@@ -212,7 +296,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                 <div className="space-y-3">
                   <div className="font-mono text-xs font-semibold text-ink flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-ink-faint" />
-                    <span>IN PROGRESS / MOCKED</span>
+                    <span>MOCKED OR IN PROGRESS</span>
                   </div>
                   <ul className="space-y-2 text-xs text-ink-muted font-mono">
                     {project.statusBreakdown.inProgressOrMocked.map((item, idx) => (
@@ -227,7 +311,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* Architecture Breakdown if available */}
+          {/* System Architecture */}
           {project.architecture && (
             <section className="space-y-4">
               <div className="flex items-center gap-2">
@@ -243,7 +327,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                 {project.architecture.layers.map((layer) => (
                   <div
                     key={layer.name}
-                    className="p-4 bg-surface border border-hairline space-y-2 font-mono text-xs"
+                    className="p-5 bg-surface border border-hairline space-y-2 font-mono text-xs"
                   >
                     <div className="text-ink font-semibold">{layer.name}</div>
                     <div className="text-ink-muted font-normal leading-relaxed text-[11px]">
@@ -255,12 +339,15 @@ export default async function CaseStudyPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* Technical Challenges if available */}
+          {/* Engineering Challenges */}
           {project.challenges && project.challenges.length > 0 && (
             <section className="space-y-4">
-              <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-                Architectural Challenges & Solutions
-              </h2>
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-ink" />
+                <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                  Engineering Challenges Solved
+                </h2>
+              </div>
               <div className="space-y-4">
                 {project.challenges.map((c, idx) => (
                   <div
@@ -279,7 +366,24 @@ export default async function CaseStudyPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* Technologies Used */}
+          {/* Roadmap (if applicable) */}
+          {project.roadmap && project.roadmap.length > 0 && (
+            <section className="space-y-4 p-6 bg-surface border border-hairline">
+              <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                Active Roadmap & Upcoming Milestones
+              </h2>
+              <ul className="space-y-2 text-xs font-mono text-ink-muted">
+                {project.roadmap.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-ink font-semibold">{`0${idx + 1}.`}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Technologies & Tooling */}
           <section className="space-y-3 pt-6 border-t border-hairline">
             <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
               Technologies & Tooling
@@ -296,23 +400,43 @@ export default async function CaseStudyPage({ params }: PageProps) {
             </div>
           </section>
 
-          {/* Next Steps / Back to Work */}
-          <div className="pt-12 border-t border-hairline flex items-center justify-between font-mono text-xs">
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-2 text-ink hover:underline font-semibold"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>All Projects</span>
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink underline"
-            >
-              <span>Discuss this project</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          {/* Case Study Pagination */}
+          <nav
+            aria-label="Case Study Pagination"
+            className="pt-12 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-6 font-mono text-xs"
+          >
+            {prevProject ? (
+              <Link
+                href={`/work/${prevProject.slug}`}
+                className="p-4 bg-surface border border-hairline hover:border-hairline-strong transition-all space-y-1 group"
+              >
+                <div className="text-ink-faint flex items-center gap-1">
+                  <ArrowLeft className="w-3 h-3 group-hover:-translate-x-1 transition-transform" />
+                  <span>PREVIOUS PROJECT</span>
+                </div>
+                <div className="text-ink font-medium text-sm font-display">
+                  {prevProject.title}
+                </div>
+              </Link>
+            ) : (
+              <div />
+            )}
+
+            {nextProject && (
+              <Link
+                href={`/work/${nextProject.slug}`}
+                className="p-4 bg-surface border border-hairline hover:border-hairline-strong transition-all space-y-1 text-left sm:text-right group"
+              >
+                <div className="text-ink-faint flex items-center justify-start sm:justify-end gap-1">
+                  <span>NEXT PROJECT</span>
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                </div>
+                <div className="text-ink font-medium text-sm font-display">
+                  {nextProject.title}
+                </div>
+              </Link>
+            )}
+          </nav>
         </div>
       </Container>
     </div>
