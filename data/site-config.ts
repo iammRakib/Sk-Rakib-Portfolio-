@@ -21,3 +21,4 @@ export const siteConfig: SiteConfig = {
     { label: "Contact", href: "/contact" },
   ],
 };
+

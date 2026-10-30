@@ -8,3 +8,4 @@ test.describe("Foundation Smoke Test", () => {
     await expect(html).toHaveAttribute("lang", "en");
   });
 });
+

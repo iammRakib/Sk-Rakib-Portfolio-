@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Newsreader, Inter, Geist_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { siteConfig } from "@/data/site-config";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -22,9 +25,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SK RAKIB — Full-Stack Developer",
-  description:
-    "Portfolio of SK RAKIB. Full-Stack Developer specializing in enterprise SaaS, agentic platforms, and resilient web architecture.",
+  title: `${siteConfig.name} — ${siteConfig.role}`,
+  description: siteConfig.bio,
+  metadataBase: new URL("https://skrakib.dev"),
+  openGraph: {
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.shortBio,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.shortBio,
+  },
 };
 
 export default function RootLayout({
@@ -37,8 +51,10 @@ export default function RootLayout({
       lang="en"
       className={`${newsreader.variable} ${inter.variable} ${geistMono.variable}`}
     >
-      <body className="bg-canvas text-ink font-sans antialiased selection:bg-lime selection:text-ink">
-        {children}
+      <body className="bg-canvas text-ink font-sans antialiased selection:bg-lime selection:text-ink min-h-screen flex flex-col justify-between">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

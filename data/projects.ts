@@ -291,3 +291,4 @@ export const projects: Project[] = [
     ],
   },
 ];
+
