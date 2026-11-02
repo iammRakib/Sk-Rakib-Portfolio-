@@ -6,6 +6,15 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Project, ProjectCategory } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
+import {
+  CareerOSVisual,
+  VirtualOfficeVisual,
+  SpendWiseVisual,
+  PolarMissionVisual,
+  SchoolGuardVisual,
+  EdufyVisual,
+  YachVisual,
+} from "@/components/home/ProjectVisuals";
 
 interface WorkListProps {
   projects: Project[];
@@ -19,6 +28,27 @@ const categories: ("All" | ProjectCategory)[] = [
   "Frontend & Design",
   "Quality Assurance",
 ];
+
+function renderProjectVisual(slug: string) {
+  switch (slug) {
+    case "careeros":
+      return <CareerOSVisual />;
+    case "virtual-office":
+      return <VirtualOfficeVisual />;
+    case "spendwise":
+      return <SpendWiseVisual />;
+    case "polar-mission":
+      return <PolarMissionVisual />;
+    case "school-guard":
+      return <SchoolGuardVisual />;
+    case "edufy-next":
+      return <EdufyVisual />;
+    case "yach":
+      return <YachVisual />;
+    default:
+      return null;
+  }
+}
 
 export function WorkList({ projects }: WorkListProps) {
   const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>("All");
@@ -66,7 +96,7 @@ export function WorkList({ projects }: WorkListProps) {
         {filteredProjects.map((project) => (
           <article
             key={project.slug}
-            className="p-8 bg-surface border border-hairline flex flex-col justify-between hover:border-hairline-strong transition-all group"
+            className="p-6 sm:p-8 bg-surface/40 border border-hairline flex flex-col justify-between hover:border-hairline-strong transition-all group"
           >
             <div className="space-y-6">
               {/* Meta Bar */}
@@ -92,18 +122,25 @@ export function WorkList({ projects }: WorkListProps) {
                 </span>
               </div>
 
-              {/* Content */}
-              <div className="space-y-2">
+              {/* Title & Tagline */}
+              <div className="space-y-1.5">
                 <h2 className="font-display text-2xl sm:text-3xl text-ink font-normal group-hover:text-ink-muted transition-colors">
                   <Link href={`/work/${project.slug}`}>{project.title}</Link>
                 </h2>
                 <p className="font-mono text-xs uppercase tracking-wider text-ink-muted">
                   {project.tagline}
                 </p>
-                <p className="text-sm text-ink-muted font-light leading-relaxed pt-2">
-                  {project.summary}
-                </p>
               </div>
+
+              {/* Rich Visual Component Centerpiece */}
+              <div className="border border-hairline overflow-hidden shadow-sm">
+                {renderProjectVisual(project.slug)}
+              </div>
+
+              {/* Summary */}
+              <p className="text-sm text-ink-muted font-light leading-relaxed">
+                {project.summary}
+              </p>
 
               {/* Highlights List */}
               <ul className="space-y-1.5 text-xs text-ink-muted font-light border-t border-hairline pt-4">
@@ -129,10 +166,10 @@ export function WorkList({ projects }: WorkListProps) {
             </div>
 
             {/* Card Footer Actions */}
-            <div className="pt-8 border-t border-hairline mt-8 flex items-center justify-between">
+            <div className="pt-6 border-t border-hairline mt-8 flex items-center justify-between">
               <Link
                 href={`/work/${project.slug}`}
-                className="inline-flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-ink underline underline-offset-4 decoration-hairline-strong hover:decoration-ink"
+                className="inline-flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-ink underline underline-offset-4 decoration-hairline-strong hover:decoration-ink font-semibold"
               >
                 <span>View Case Study</span>
                 <ArrowRight className="w-3.5 h-3.5" />

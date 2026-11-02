@@ -140,7 +140,6 @@ export const projects: Project[] = [
       "Enterprise multi-tenant platform delivering mission-critical operational workflows across Healthcare and Accounting verticals with strict role-based access control.",
     problemAndContext:
       "Enterprise clients required specialized operational modules capable of serving distinct vertical domains while sharing unified authentication, real-time notifications, and responsive tablet-friendly shells.",
-    coverImage: "/images/virtual-office-tablet.png",
     screenshots: [
       {
         src: "/images/virtual-office-tablet.png",
@@ -406,7 +405,6 @@ export const projects: Project[] = [
       "Engineered and enhanced user interfaces for visitor check-in kiosks, dismissal notifications, and campus security oversight.",
     problemAndContext:
       "Campus security personnel and school visitors required a streamlined, intuitive interface that could be operated quickly on touch kiosks without confusion during peak morning and dismissal hours.",
-    coverImage: "/images/school-guard-kiosk.jpg",
     screenshots: [
       {
         src: "/images/school-guard-kiosk.jpg",

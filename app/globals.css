@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #F5F3EE;
-  --color-surface: #ECEAE4;
+  --color-canvas: #F5F2EB;
+  --color-canvas-pure: #FAF8F5;
+  --color-surface: #EDEAE1;
   --color-surface-hover: #E3DFD5;
   --color-subtle: #E2DFD6;
-  --color-ink: #191919;
-  --color-ink-muted: #666560;
+  --color-ink: #101114;
+  --color-ink-muted: #646460;
   --color-ink-faint: #96958F;
-  --color-lime: #D9FF43;
-  --color-lime-ink: #191919;
-  --color-hairline: rgba(25, 25, 25, 0.08);
-  --color-hairline-strong: rgba(25, 25, 25, 0.20);
+  --color-cobalt: #173BE6;
+  --color-lime: #CEFF1A;
+  --color-lime-ink: #101114;
+  --color-hairline: rgba(16, 17, 20, 0.09);
+  --color-hairline-strong: rgba(16, 17, 20, 0.20);
 
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -42,5 +44,88 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Editorial paper grid texture */
+.bg-paper {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(rgba(16, 17, 20, 0.05) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Dimensional Hero Floating Animations */
+@keyframes floatMain {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.4deg);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes floatDelayed {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatCube {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(6deg);
+  }
+}
+
+.animate-float-main {
+  animation: floatMain 7s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 9s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 11s ease-in-out infinite;
+}
+
+.animate-float-cube {
+  animation: floatCube 8s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-main,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-cube,
+  .animate-spin-slow {
+    animation: none !important;
   }
 }

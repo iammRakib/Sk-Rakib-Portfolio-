@@ -20,11 +20,16 @@ import { Badge } from "@/components/ui/Badge";
 import {
   CareerOSVisual,
   SpendWiseVisual,
+  PolarMissionVisual,
+  EdufyVisual,
+  YachVisual,
 } from "@/components/home/ProjectVisuals";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
+
+export const instant = false;
 
 export async function generateStaticParams() {
   return projects.map((project) => ({
@@ -39,9 +44,7 @@ export async function generateMetadata({
   const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
-    return {
-      title: `Project Not Found — ${siteConfig.name}`,
-    };
+    notFound();
   }
 
   return {
@@ -170,6 +173,24 @@ export default async function CaseStudyPage({ params }: PageProps) {
           {project.slug === "spendwise" && (
             <div className="border border-hairline overflow-hidden shadow-sm">
               <SpendWiseVisual />
+            </div>
+          )}
+
+          {project.slug === "polar-mission" && (
+            <div className="border border-hairline overflow-hidden shadow-sm">
+              <PolarMissionVisual />
+            </div>
+          )}
+
+          {project.slug === "edufy-next" && (
+            <div className="border border-hairline overflow-hidden shadow-sm">
+              <EdufyVisual />
+            </div>
+          )}
+
+          {project.slug === "yach" && (
+            <div className="border border-hairline overflow-hidden shadow-sm">
+              <YachVisual />
             </div>
           )}
 

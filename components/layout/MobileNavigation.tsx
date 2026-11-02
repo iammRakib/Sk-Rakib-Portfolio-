@@ -95,11 +95,13 @@ export function MobileNavigation() {
 
             {siteConfig.navigation.map((item, idx) => {
               const isActive = pathname.startsWith(item.href);
+              const ariaLabel = item.label === "WORK" ? "Selected Work" : item.label;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
+                  aria-label={ariaLabel}
                   className={cn(
                     "font-display text-4xl text-ink transition-colors hover:text-ink-muted flex items-center justify-between group",
                     isActive && "italic font-semibold"

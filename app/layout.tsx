@@ -49,11 +49,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${newsreader.variable} ${inter.variable} ${geistMono.variable}`}
     >
       <body className="bg-canvas text-ink font-sans antialiased selection:bg-lime selection:text-ink min-h-screen flex flex-col justify-between">
         <SiteHeader />
-        <div className="flex-1">{children}</div>
+        <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

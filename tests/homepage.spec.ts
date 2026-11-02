@@ -60,12 +60,15 @@ test.describe("Shared Shell & Homepage E2E", () => {
     await expect(polar.getByRole("link", { name: /Visit polarmission\.io/i })).toBeVisible();
   });
 
-  test("renders experience snapshot with verified dates and recognition", async ({
+  test("renders experience snapshot with verified dates and recognition on about page", async ({
     page,
   }) => {
-    const experienceSection = page.locator("section").filter({
-      hasText: "Professional Trajectory",
-    });
+    // Professional Trajectory section removed from home page
+    await expect(page.getByText("Professional Trajectory")).toHaveCount(0);
+
+    // Verified on about page
+    await page.goto("/about#experience");
+    const experienceSection = page.locator("#experience");
     await expect(experienceSection).toBeVisible();
 
     // Kyptronix verified date
@@ -76,7 +79,7 @@ test.describe("Shared Shell & Homepage E2E", () => {
     await expect(
       experienceSection.getByText(/September 2025 – January\/February 2026/)
     ).toBeVisible();
-    await expect(experienceSection.getByText("Star Performer Award")).toBeVisible();
+    await expect(experienceSection.getByText("Star Performer Award", { exact: true })).toBeVisible();
   });
 
   test("renders contact section and footer with verified external URLs", async ({

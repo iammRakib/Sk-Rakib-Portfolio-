@@ -1,14 +1,14 @@
 import { Hero } from "@/components/home/Hero";
-import { SelectedWork } from "@/components/home/SelectedWork";
-import { ExperienceSnapshot } from "@/components/home/ExperienceSnapshot";
+import { FloatingProjectGallery } from "@/components/experience/FloatingProjectGallery";
+import { TechnologyConstellation } from "@/components/experience/TechnologyConstellation";
 import { ContactCTA } from "@/components/home/ContactCTA";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <SelectedWork />
-      <ExperienceSnapshot />
+      <FloatingProjectGallery />
+      <TechnologyConstellation />
       <ContactCTA />
     </>
   );

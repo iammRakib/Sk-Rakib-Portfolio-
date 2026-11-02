@@ -15,10 +15,10 @@ export const siteConfig: SiteConfig = {
     linkedin: "https://www.linkedin.com/in/skrakib007",
   },
   navigation: [
-    { label: "Selected Work", href: "/work" },
-    { label: "Interactive Lab", href: "/lab" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
+    { label: "WORK", href: "/work" },
+    { label: "EXPERIENCE", href: "/experience" },
+    { label: "ABOUT", href: "/about" },
+    { label: "CONTACT", href: "/contact" },
   ],
 };
 

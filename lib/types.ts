@@ -40,7 +40,8 @@ export interface Project {
   liveUrl?: string;
   repoUrl?: string;
   isPrivateRepo?: boolean;
-  coverImage?: string;
+  coverImage?: string; // e.g. "/images/projects/careeros.png"
+  image?: string; // optional alias for coverImage
   screenshots?: { src: string; caption: string }[];
   architecture?: {
     summary: string;
@@ -85,6 +86,11 @@ export interface Award {
   organization: string;
   year: string;
   detail: string;
+}
+
+export interface SkillCategory {
+  name: string;
+  skills: string[];
 }
 
 export interface LabExperiment {

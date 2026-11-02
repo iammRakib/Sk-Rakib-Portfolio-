@@ -1,8 +1,10 @@
 import { Metadata } from "next";
-import { ArrowUpRight, Mail, MapPin, Clock } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Send, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
+import { LocalTime } from "@/components/contact/LocalTime";
+import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
 
 export const metadata: Metadata = {
   title: `Contact — ${siteConfig.name}`,
@@ -11,6 +13,24 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const inquiryShortcuts = [
+    {
+      label: "Full-Stack Software Engineering Role",
+      subject: "Full-Stack Role Inquiry — SK RAKIB",
+      body: `Hi SK RAKIB,%0D%0A%0D%0AWe are interested in discussing a full-stack engineering role with you.%0D%0A%0D%0ACompany / Team:%0D%0ARole Scope:%0D%0ATechnology Stack:`,
+    },
+    {
+      label: "Client Project / SaaS Development",
+      subject: "Client Project Inquiry — SK RAKIB",
+      body: `Hi SK RAKIB,%0D%0A%0D%0AWe would like to consult with you on an upcoming software project.%0D%0A%0D%0AProject Overview:%0D%0AExpected Timeline:%0D%0AKey Deliverables:`,
+    },
+    {
+      label: "Technical Architecture & Collaboration",
+      subject: "Technical Collaboration — SK RAKIB",
+      body: `Hi SK RAKIB,%0D%0A%0D%0AI'd love to connect regarding technical architecture or open-source collaboration.%0D%0A%0D%0ATopic:`,
+    },
+  ];
+
   return (
     <div className="py-16 md:py-24">
       <Container size="default">
@@ -41,11 +61,11 @@ export default function ContactPage() {
               </h2>
               <p className="text-sm text-ink-muted font-light leading-relaxed max-w-xl">
                 Send an email directly with details regarding your project scope,
-                engineering requirements, or role specifications.
+                engineering requirements, or role specifications. Responses are usually dispatched within 24 hours.
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Button
                 href={`mailto:${siteConfig.email}`}
                 variant="primary"
@@ -54,6 +74,41 @@ export default function ContactPage() {
                 <Mail className="w-4 h-4" />
                 <span>{siteConfig.email}</span>
               </Button>
+
+              <CopyEmailButton email={siteConfig.email} />
+            </div>
+          </div>
+
+          {/* Quick Mailto Shortcuts */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-hairline pb-3">
+              <MessageSquare className="w-4 h-4 text-ink" />
+              <h3 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                Pre-Formatted Inquiries
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {inquiryShortcuts.map((shortcut) => (
+                <a
+                  key={shortcut.label}
+                  href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(shortcut.subject)}&body=${shortcut.body}`}
+                  className="p-5 bg-surface border border-hairline hover:border-hairline-strong transition-all flex flex-col justify-between group"
+                >
+                  <div className="space-y-2">
+                    <span className="font-mono text-[10px] text-ink-faint uppercase tracking-wider block">
+                      Quick Dispatch
+                    </span>
+                    <span className="text-sm font-medium text-ink group-hover:underline block">
+                      {shortcut.label}
+                    </span>
+                  </div>
+                  <div className="pt-4 flex items-center justify-between font-mono text-xs text-ink-muted">
+                    <span>Draft email</span>
+                    <Send className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
 
@@ -112,20 +167,16 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Regional Details */}
+          {/* Regional Details & Live Local Time */}
           <div className="p-6 bg-surface/50 border border-hairline grid grid-cols-1 sm:grid-cols-2 gap-6 font-mono text-xs text-ink-muted">
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-ink" />
               <span>Location: {siteConfig.location}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-ink" />
-              <span>Timezone: India Standard Time (UTC+5:30)</span>
-            </div>
+            <LocalTime />
           </div>
         </div>
       </Container>
     </div>
   );
 }
-

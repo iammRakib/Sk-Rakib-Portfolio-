@@ -1,12 +1,13 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, Code2, Layers } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import {
   experiences,
   educationList,
   credentials,
   awards,
+  skillCategories,
 } from "@/data/experience";
 import { Container } from "@/components/layout/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -14,7 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 export const metadata: Metadata = {
   title: `About — ${siteConfig.name}`,
   description:
-    "Engineering background, verified professional experience, education, and credentials of SK RAKIB.",
+    "Engineering background, verified professional experience, technical skills matrix, and credentials of SK RAKIB.",
 };
 
 export default function AboutPage() {
@@ -59,8 +60,51 @@ export default function AboutPage() {
             </div>
           </section>
 
-          {/* Verified Experience */}
+          {/* Categorized Technical Skills Matrix */}
           <section className="space-y-6">
+            <div className="flex items-center justify-between border-b border-hairline pb-4">
+              <div className="flex items-center gap-2">
+                <Code2 className="w-4 h-4 text-ink" />
+                <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+                  Technical Skills & Competencies
+                </h2>
+              </div>
+              <span className="font-mono text-xs text-ink-faint">
+                Categorized Matrix
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {skillCategories.map((cat) => (
+                <div
+                  key={cat.name}
+                  className="p-6 bg-surface border border-hairline space-y-4 flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-3.5 h-3.5 text-ink-muted" />
+                      <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+                        {cat.name}
+                      </h3>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {cat.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2.5 py-1 bg-canvas border border-hairline font-mono text-xs text-ink"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Verified Experience */}
+          <section id="experience" className="space-y-6">
             <div className="flex items-center justify-between border-b border-hairline pb-4">
               <h2 className="font-mono text-xs uppercase tracking-widest text-ink-muted">
                 Experience Record
@@ -228,4 +272,3 @@ export default function AboutPage() {
     </div>
   );
 }
-

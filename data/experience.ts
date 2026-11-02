@@ -1,4 +1,4 @@
-import { Experience, Education, Credential, Award } from "@/lib/types";
+import { Experience, Education, Credential, Award, SkillCategory } from "@/lib/types";
 
 export const experiences: Experience[] = [
   {
@@ -105,6 +105,62 @@ export const awards: Award[] = [
     year: "2023",
     detail:
       "Collaborated on national-level problem statements addressing real-world software challenges.",
+  },
+];
+
+export const skillCategories: SkillCategory[] = [
+  {
+    name: "Languages & Fundamentals",
+    skills: [
+      "TypeScript",
+      "JavaScript (ES6+)",
+      "Java (DSA & Algorithms)",
+      "HTML5 (Semantic Web)",
+      "CSS3 (Modern Layouts)",
+      "SQL",
+    ],
+  },
+  {
+    name: "Frontend Architecture",
+    skills: [
+      "Next.js (App Router)",
+      "React 19",
+      "Tailwind CSS v4",
+      "Redux Toolkit",
+      "Responsive & Mobile-First",
+      "Figma-to-Code Fidelity",
+    ],
+  },
+  {
+    name: "Backend & Systems",
+    skills: [
+      "Node.js",
+      "Express.js",
+      "RESTful API Design",
+      "JWT Authentication & bcrypt",
+      "WebSockets (Real-Time)",
+      "Role-Based Access Control (RBAC)",
+    ],
+  },
+  {
+    name: "Databases & Persistence",
+    skills: [
+      "MongoDB & Mongoose",
+      "PostgreSQL",
+      "Supabase",
+      "Schema Design & Indexing",
+    ],
+  },
+  {
+    name: "Engineering Tooling & QA",
+    skills: [
+      "Git & GitHub Workflows",
+      "Playwright (E2E Testing)",
+      "Jest (Unit Testing)",
+      "Postman",
+      "Turbopack / Next Build",
+      "Linux / macOS CLI",
+    ],
   },
 ];
 

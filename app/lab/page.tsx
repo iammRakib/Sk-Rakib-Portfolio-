@@ -5,6 +5,9 @@ import { siteConfig } from "@/data/site-config";
 import { labExperiments } from "@/data/lab-experiments";
 import { Container } from "@/components/layout/Container";
 import { Badge } from "@/components/ui/Badge";
+import { AlgoVisualizer } from "@/components/lab/AlgoVisualizer";
+import { SpringCanvas } from "@/components/lab/SpringCanvas";
+import { CipherSandbox } from "@/components/lab/CipherSandbox";
 
 export const metadata: Metadata = {
   title: `Interactive Lab — ${siteConfig.name}`,
@@ -13,7 +16,11 @@ export const metadata: Metadata = {
 };
 
 export default function LabPage() {
-  const icons = [Terminal, Cpu, ShieldCheck];
+  const icons: Record<string, typeof Terminal> = {
+    "algo-visualizer": Terminal,
+    "spring-physics": Cpu,
+    "aes-cipher": ShieldCheck,
+  };
 
   return (
     <div className="py-16 md:py-24">
@@ -33,18 +40,16 @@ export default function LabPage() {
           </p>
         </div>
 
-        {/* Experiment Grid */}
-        <div className="space-y-8">
-          {labExperiments.map((exp, idx) => {
-            const Icon = icons[idx % icons.length];
+        {/* Experiment Stream */}
+        <div className="space-y-16">
+          {labExperiments.map((exp) => {
+            const Icon = icons[exp.id] || Terminal;
             return (
-              <article
-                key={exp.id}
-                className="p-8 bg-surface border border-hairline hover:border-hairline-strong transition-all space-y-6"
-              >
+              <section key={exp.id} className="space-y-6">
+                {/* Meta Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-hairline pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded bg-canvas border border-hairline flex items-center justify-center text-ink">
+                    <span className="w-8 h-8 rounded bg-surface border border-hairline flex items-center justify-center text-ink">
                       <Icon className="w-4 h-4" />
                     </span>
                     <div>
@@ -63,11 +68,13 @@ export default function LabPage() {
                   {exp.description}
                 </p>
 
-                <div className="p-4 bg-canvas border border-hairline font-mono text-xs text-ink-muted flex items-center justify-between">
-                  <span>Interactive demonstration sandbox</span>
-                  <span className="text-ink">Full Canvas Sandbox in Phase 4</span>
+                {/* Live Sandbox Component */}
+                <div>
+                  {exp.id === "algo-visualizer" && <AlgoVisualizer />}
+                  {exp.id === "spring-physics" && <SpringCanvas />}
+                  {exp.id === "aes-cipher" && <CipherSandbox />}
                 </div>
-              </article>
+              </section>
             );
           })}
         </div>
@@ -92,4 +99,3 @@ export default function LabPage() {
     </div>
   );
 }
-
