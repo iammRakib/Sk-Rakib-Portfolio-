@@ -12,7 +12,7 @@ import {
   Calendar,
   Award,
 } from "lucide-react";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { experiences } from "@/data/experience";
 import { Experience } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,7 @@ function ChamferedTag({
   return (
     <span
       className={cn(
-        "inline-block px-3 py-1 font-mono text-[10.5px] sm:text-xs font-bold tracking-wider uppercase select-none transition-colors",
+        "inline-block px-3 py-1 font-mono text-[10.5px] sm:text-xs font-bold tracking-wider uppercase select-none transition-all duration-200 hover:-translate-y-0.5 hover:scale-105",
         className
       )}
       style={{
@@ -185,16 +185,30 @@ export function ExperienceComposition() {
         /* MOBILE & ACCESSIBLE FALLBACK: SEQUENTIAL VERTICAL FLOW           */
         /* ================================================================= */
         <div className="w-full max-w-5xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
-          <ZoblikCard
-            exp={zoblikExp}
-            onSelect={() => setSelectedExp(zoblikExp)}
-            isStatic
-          />
-          <KyptronixCard
-            exp={kyptronixExp}
-            onSelect={() => setSelectedExp(kyptronixExp)}
-            isStatic
-          />
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ZoblikCard
+              exp={zoblikExp}
+              onSelect={() => setSelectedExp(zoblikExp)}
+              isStatic
+            />
+          </motion.div>
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <KyptronixCard
+              exp={kyptronixExp}
+              onSelect={() => setSelectedExp(kyptronixExp)}
+              isStatic
+            />
+          </motion.div>
         </div>
       ) : (
         /* ================================================================= */
@@ -250,10 +264,15 @@ export function ExperienceComposition() {
       )}
 
       {/* Accessible Trajectory Modal */}
-      <ExperienceModal
-        selectedExp={selectedExp}
-        onClose={() => setSelectedExp(null)}
-      />
+      <AnimatePresence>
+        {selectedExp && (
+          <ExperienceModal
+            selectedExp={selectedExp}
+            onClose={() => setSelectedExp(null)}
+            shouldReduceMotion={Boolean(shouldReduceMotion)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -291,7 +310,7 @@ function ZoblikCard({
       </div>
 
       {/* Main Cyan Panel Body */}
-      <div className="relative flex-1 min-h-0 bg-[#14D4ED] rounded-b-2xl sm:rounded-b-3xl p-5 sm:p-7 lg:p-8 xl:p-9 overflow-hidden shadow-sm flex flex-col justify-center">
+      <div className="group/exp relative flex-1 min-h-0 bg-[#14D4ED] rounded-b-2xl sm:rounded-b-3xl p-5 sm:p-7 lg:p-8 xl:p-9 overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col justify-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 h-full items-center">
           {/* Left Column: Role, Employer, Award, Description, Category Tags */}
           <div className="lg:col-span-5 flex flex-col justify-between h-full space-y-4 lg:space-y-0 py-1 min-h-0">
@@ -316,11 +335,11 @@ function ZoblikCard({
                   type="button"
                   onClick={onSelect}
                   aria-haspopup="dialog"
-                  className="font-sans font-bold text-base sm:text-lg text-ink hover:underline inline-flex items-center gap-1 group text-left cursor-pointer"
+                  className="font-sans font-bold text-base sm:text-lg text-ink inline-flex items-center gap-1 group text-left cursor-pointer"
                 >
-                  <span>{exp.company}</span>
+                  <span className="hover-underline-rtl">{exp.company}</span>
                   <ArrowUpRight
-                    className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </button>
@@ -328,7 +347,7 @@ function ZoblikCard({
                 {/* Star Performer Badge */}
                 {exp.award && (
                   <div
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#CEFF1A] text-ink rounded-lg shadow-xs select-none"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#CEFF1A] text-ink rounded-lg shadow-xs select-none transition-transform duration-200 hover:scale-105 hover:-translate-y-0.5"
                     title={`${exp.award} — Awarded for exceptional feature delivery`}
                   >
                     <Trophy
@@ -354,10 +373,13 @@ function ZoblikCard({
                   type="button"
                   onClick={onSelect}
                   aria-haspopup="dialog"
-                  className="inline-flex items-center gap-1.5 font-mono font-bold text-xs sm:text-sm tracking-wider uppercase text-ink underline underline-offset-4 decoration-ink/60 hover:decoration-ink transition-colors cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 font-mono font-bold text-xs sm:text-sm tracking-wider uppercase text-ink underline underline-offset-4 decoration-ink/60 hover:decoration-ink transition-colors cursor-pointer"
                 >
-                  <span>VIEW EXPERIENCE</span>
-                  <span className="text-sm leading-none" aria-hidden="true">
+                  <span className="hover-underline-rtl">VIEW EXPERIENCE</span>
+                  <span
+                    className="text-sm leading-none transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
                     ↗
                   </span>
                 </button>
@@ -380,7 +402,7 @@ function ZoblikCard({
 
           {/* Right Column: Tall Immersive Image Frame (~58% Width) */}
           <div className="lg:col-span-7 flex justify-center items-center h-full w-full min-h-0">
-            <div className="relative w-full h-[220px] sm:h-[280px] lg:h-[380px] xl:h-[440px] max-h-full border border-ink/80 bg-[#14D4ED] overflow-visible shadow-sm">
+            <div className="relative w-full h-[220px] sm:h-[280px] lg:h-[380px] xl:h-[440px] max-h-full border border-ink/80 bg-[#14D4ED] overflow-visible shadow-sm transition-shadow duration-300 group-hover/exp:shadow-lg">
               <CornerReticles borderColor="border-ink" />
 
               {/* Artwork Image */}
@@ -391,7 +413,7 @@ function ZoblikCard({
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   priority
-                  className="object-cover object-center"
+                  className="object-cover object-center transition-transform duration-500 ease-out group-hover/exp:scale-[1.03]"
                 />
               </div>
             </div>
@@ -448,7 +470,7 @@ function KyptronixCard({
       </div>
 
       {/* Main Black Panel Body */}
-      <div className="relative flex-1 min-h-0 bg-[#101216] rounded-b-2xl sm:rounded-b-3xl p-5 sm:p-7 lg:p-8 xl:p-9 overflow-hidden shadow-2xl flex flex-col justify-center">
+      <div className="group/exp relative flex-1 min-h-0 bg-[#101216] rounded-b-2xl sm:rounded-b-3xl p-5 sm:p-7 lg:p-8 xl:p-9 overflow-hidden shadow-2xl flex flex-col justify-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 h-full items-center">
           {/* Left Column: Role, Employer, Description, Category Tags */}
           <div className="lg:col-span-5 flex flex-col justify-between h-full space-y-4 lg:space-y-0 py-1 min-h-0">
@@ -473,11 +495,11 @@ function KyptronixCard({
                   type="button"
                   onClick={onSelect}
                   aria-haspopup="dialog"
-                  className="font-sans font-bold text-base sm:text-lg text-white hover:underline inline-flex items-center gap-1 group text-left cursor-pointer"
+                  className="font-sans font-bold text-base sm:text-lg text-white inline-flex items-center gap-1 group text-left cursor-pointer"
                 >
-                  <span>{exp.company}</span>
+                  <span className="hover-underline-rtl">{exp.company}</span>
                   <ArrowUpRight
-                    className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </button>
@@ -494,10 +516,13 @@ function KyptronixCard({
                   type="button"
                   onClick={onSelect}
                   aria-haspopup="dialog"
-                  className="inline-flex items-center gap-1.5 font-mono font-bold text-xs sm:text-sm tracking-wider uppercase text-white underline underline-offset-4 decoration-white/60 hover:decoration-white transition-colors cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 font-mono font-bold text-xs sm:text-sm tracking-wider uppercase text-white underline underline-offset-4 decoration-white/60 hover:decoration-white transition-colors cursor-pointer"
                 >
-                  <span>VIEW EXPERIENCE</span>
-                  <span className="text-sm leading-none" aria-hidden="true">
+                  <span className="hover-underline-rtl">VIEW EXPERIENCE</span>
+                  <span
+                    className="text-sm leading-none transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
                     ↗
                   </span>
                 </button>
@@ -518,7 +543,7 @@ function KyptronixCard({
 
           {/* Right Column: Tall Immersive Image Frame (~58% Width) */}
           <div className="lg:col-span-7 flex justify-center items-center h-full w-full min-h-0">
-            <div className="relative w-full h-[220px] sm:h-[280px] lg:h-[380px] xl:h-[440px] max-h-full border border-white/80 bg-[#101216] overflow-visible shadow-sm">
+            <div className="relative w-full h-[220px] sm:h-[280px] lg:h-[380px] xl:h-[440px] max-h-full border border-white/80 bg-[#101216] overflow-visible shadow-sm transition-shadow duration-300 group-hover/exp:shadow-2xl">
               <CornerReticles borderColor="border-white" />
 
               {/* Artwork Image */}
@@ -529,7 +554,7 @@ function KyptronixCard({
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   priority
-                  className="object-cover object-center"
+                  className="object-cover object-center transition-transform duration-500 ease-out group-hover/exp:scale-[1.03]"
                 />
               </div>
             </div>
@@ -546,21 +571,29 @@ function KyptronixCard({
 function ExperienceModal({
   selectedExp,
   onClose,
+  shouldReduceMotion,
 }: {
-  selectedExp: Experience | null;
+  selectedExp: Experience;
   onClose: () => void;
+  shouldReduceMotion: boolean;
 }) {
-  if (!selectedExp) return null;
-
   return (
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/75 backdrop-blur-sm animate-in fade-in duration-200"
+      initial={shouldReduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/75 backdrop-blur-sm"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         className="relative w-full max-w-2xl bg-canvas border border-hairline-strong rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -677,7 +710,7 @@ function ExperienceModal({
             Close Details
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

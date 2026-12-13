@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader, Inter, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { FlyingMascot } from "@/components/mascot/FlyingMascot";
 import { siteConfig } from "@/data/site-config";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default function RootLayout({
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <FlyingMascot />
       </body>
     </html>
   );

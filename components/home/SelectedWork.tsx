@@ -420,10 +420,10 @@ export function SelectedWork() {
           <span>Explore all 7 evidence-based case studies</span>
           <Link
             href="/work"
-            className="inline-flex items-center gap-2 text-ink hover:underline font-semibold"
+            className="inline-flex items-center gap-2 text-ink font-semibold group"
           >
-            <span>View Complete Project Archive ({projects.length})</span>
-            <ArrowRight className="w-4 h-4" />
+            <span className="hover-underline-rtl">View Complete Project Archive ({projects.length})</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </Container>

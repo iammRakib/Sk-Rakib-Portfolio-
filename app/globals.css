@@ -1,6 +1,11 @@
+@import url('https://fonts.cdnfonts.com/css/minecraft-4');
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Silkscreen:wght@400;700&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
+  --font-minecraft: 'Minecraft', 'Pixelify Sans', 'Silkscreen', monospace;
+  --font-caveat: 'Caveat', cursive;
+  --font-sans-premium: 'Plus Jakarta Sans', var(--font-sans), sans-serif;
   --color-canvas: #F5F2EB;
   --color-canvas-pure: #FAF8F5;
   --color-surface: #EDEAE1;
@@ -25,6 +30,7 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
     text-rendering: optimizeLegibility;
   }
 
@@ -52,6 +58,41 @@
   background-color: var(--color-canvas);
   background-image: radial-gradient(rgba(16, 17, 20, 0.05) 1px, transparent 0);
   background-size: 24px 24px;
+}
+
+/* Animated Right-to-Left Expanding Underline Effect */
+.hover-underline-rtl {
+  position: relative;
+  display: inline-block;
+  text-decoration: none !important;
+}
+
+.hover-underline-rtl::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  right: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.hover-underline-rtl:hover::after,
+.hover-underline-rtl:focus-visible::after,
+.group:hover .hover-underline-rtl::after,
+.group\/card:hover .hover-underline-rtl::after {
+  transform: scaleX(1);
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-underline-rtl::after {
+    transition: none !important;
+  }
 }
 
 /* Dimensional Hero Floating Animations */
@@ -128,4 +169,16 @@
   .animate-spin-slow {
     animation: none !important;
   }
+}
+
+/* Scrapbook & Editorial Typography */
+.font-minecraft {
+  font-family: 'Minecraft', 'Pixelify Sans', 'Silkscreen', monospace;
+  letter-spacing: 0.02em;
+}
+.font-caveat {
+  font-family: 'Caveat', cursive;
+}
+.font-sans-premium {
+  font-family: 'Plus Jakarta Sans', var(--font-sans), sans-serif;
 }

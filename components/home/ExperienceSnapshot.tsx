@@ -99,10 +99,10 @@ export function ExperienceSnapshot() {
           <span>Curious about certifications and hackathons?</span>
           <Link
             href="/about"
-            className="inline-flex items-center gap-2 text-ink hover:underline font-semibold"
+            className="inline-flex items-center gap-2 text-ink font-semibold group"
           >
-            <span>Read Complete Background & Credentials</span>
-            <ArrowRight className="w-4 h-4" />
+            <span className="hover-underline-rtl">Read Complete Background & Credentials</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </Container>

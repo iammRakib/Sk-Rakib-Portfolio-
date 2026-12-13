@@ -1,14 +1,68 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from "motion/react";
 import { siteConfig } from "@/data/site-config";
 import { Container } from "@/components/layout/Container";
+import { Interactive3DCube } from "@/components/home/Interactive3DCube";
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  // Mouse parallax motion tracking matching ContactHero
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
+  const springY = useSpring(mouseY, { stiffness: 50, damping: 20 });
+
+  const parallaxX = useTransform(springX, [-0.5, 0.5], [-12, 12]);
+  const parallaxY = useTransform(springY, [-0.5, 0.5], [-10, 10]);
+  const parallaxRotateY = useTransform(springX, [-0.5, 0.5], [-3, 3]);
+  const parallaxRotateX = useTransform(springY, [-0.5, 0.5], [2.5, -2.5]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (shouldReduceMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  const handleSmoothExplore = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById("featured-projects");
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: shouldReduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
+
   return (
-    <section className="relative pt-6 pb-12 md:pt-10 md:pb-16 overflow-hidden bg-canvas border-b border-hairline bg-paper">
+    <section
+      ref={heroRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative pt-6 pb-12 md:pt-10 md:pb-16 overflow-hidden bg-canvas border-b border-hairline bg-paper"
+    >
       {/* Decorative vertical category labels on far right margin (Desktop) */}
       <div className="hidden xl:flex absolute right-6 top-32 flex-col items-end gap-2 font-mono text-[9px] uppercase tracking-widest text-ink-muted select-none pointer-events-none opacity-80 z-20">
         <span>WEB APPS</span>
@@ -26,15 +80,25 @@ export function Hero() {
           {/* ======================================================== */}
           {/* LEFT HERO COLUMN                                         */}
           {/* ======================================================== */}
-          <div className="lg:col-span-6 z-20 flex flex-col justify-center space-y-6 pt-4 lg:pt-0">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 z-20 flex flex-col justify-center space-y-6 pt-4 lg:pt-0"
+          >
             
             {/* 1. Outlined Role Pill Badge */}
-            <div className="w-fit">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-ink/25 bg-canvas shadow-2xs font-mono text-xs uppercase tracking-wider text-ink font-medium">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="w-fit"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-ink/25 bg-canvas shadow-2xs font-mono text-xs uppercase tracking-wider text-ink font-medium transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-cobalt animate-pulse" />
                 <span>FULL STACK DEVELOPER</span>
               </div>
-            </div>
+            </motion.div>
 
             {/* 2. Headline: BUILDING / IDEAS INTO / REAL PRODUCTS. */}
             <h1 className="font-sans font-bold sm:font-extrabold tracking-[-0.03em] text-5xl sm:text-6xl md:text-7xl lg:text-[4.75rem] xl:text-[5.3rem] leading-[0.96] text-ink select-none uppercase">
@@ -74,23 +138,32 @@ export function Hero() {
 
             {/* 4. Action CTAs: VIEW MY WORK ↗ + DOWNLOAD RESUME ↓ */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/work"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-ink text-canvas hover:bg-ink/85 rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all active:scale-[0.98] shadow-sm group"
+              <motion.div
+                whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <span>VIEW MY WORK</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+                <Link
+                  href="/work"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-ink text-canvas hover:bg-ink/90 rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-sm hover:shadow-md group"
+                >
+                  <span className="hover-underline-rtl">VIEW MY WORK</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </motion.div>
 
-              <a
+              <motion.a
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-canvas/80 hover:bg-surface border border-ink/40 text-ink rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all active:scale-[0.98] shadow-xs group"
+                whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-canvas/80 hover:bg-surface border border-ink/40 text-ink rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-xs hover:shadow-md group"
               >
-                <span>DOWNLOAD RESUME</span>
-                <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
-              </a>
+                <span className="hover-underline-rtl">DOWNLOAD RESUME</span>
+                <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
+              </motion.a>
             </div>
 
             {/* 5. Statistics Strip with Left Curly Bracket */}
@@ -102,7 +175,7 @@ export function Hero() {
 
               <div className="flex items-center gap-2 sm:gap-4 md:gap-6 flex-wrap sm:flex-nowrap w-full">
                 {/* Stat 1 */}
-                <div className="space-y-0.5 shrink-0 min-w-[85px] sm:min-w-[100px]">
+                <div className="space-y-0.5 shrink-0 min-w-[85px] sm:min-w-[100px] transition-transform duration-200 hover:-translate-y-0.5">
                   <div className="font-sans font-bold text-2xl sm:text-3xl text-ink tracking-tight">
                     10+
                   </div>
@@ -117,7 +190,7 @@ export function Hero() {
                 <div className="w-px h-9 sm:h-10 bg-hairline-strong shrink-0" />
 
                 {/* Stat 2 */}
-                <div className="space-y-0.5 shrink-0 min-w-[85px] sm:min-w-[100px]">
+                <div className="space-y-0.5 shrink-0 min-w-[85px] sm:min-w-[100px] transition-transform duration-200 hover:-translate-y-0.5">
                   <div className="font-sans font-bold text-2xl sm:text-3xl text-ink tracking-tight">
                     3+
                   </div>
@@ -132,7 +205,7 @@ export function Hero() {
                 <div className="w-px h-9 sm:h-10 bg-hairline-strong shrink-0" />
 
                 {/* Stat 3 */}
-                <div className="space-y-0.5 shrink-0 min-w-[100px] sm:min-w-[120px]">
+                <div className="space-y-0.5 shrink-0 min-w-[100px] sm:min-w-[120px] transition-transform duration-200 hover:-translate-y-0.5">
                   <div className="font-sans font-bold text-2xl sm:text-3xl text-ink tracking-tight">
                     100%
                   </div>
@@ -145,12 +218,28 @@ export function Hero() {
               </div>
             </div>
 
-          </div>
+          </motion.div>
 
           {/* ======================================================== */}
           {/* RIGHT HERO COLUMN (THE DIMENSIONAL FLOATING COLLAGE)      */}
           {/* ======================================================== */}
-          <div className="lg:col-span-6 relative h-[480px] sm:h-[550px] md:h-[620px] lg:h-[680px] flex items-center justify-center select-none">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            style={
+              shouldReduceMotion
+                ? undefined
+                : {
+                    perspective: 1100,
+                    x: parallaxX,
+                    y: parallaxY,
+                    rotateX: parallaxRotateX,
+                    rotateY: parallaxRotateY,
+                  }
+            }
+            className="lg:col-span-6 relative h-[480px] sm:h-[550px] md:h-[620px] lg:h-[680px] flex items-center justify-center select-none"
+          >
             
             {/* Layer A: Angled Lime Geometric Card with Brackets (Behind Blue Panel) */}
             <div
@@ -226,31 +315,27 @@ export function Hero() {
             </div>
 
             {/* Layer E: 3D Iridescent Crystal Cube (Left - Floating between text and laptop) */}
-            <div
+            <Interactive3DCube
+              src="/images/hero-crystal.png"
+              alt="3D Iridescent glass crystal prism"
+              sizes="96px"
               className="absolute left-2 sm:left-6 md:left-8 bottom-28 sm:bottom-36 md:bottom-40 w-16 sm:w-20 md:w-24 aspect-square z-20 animate-float-cube drop-shadow-xl"
-            >
-              <Image
-                src="/images/hero-crystal.png"
-                alt="3D Iridescent glass crystal prism"
-                fill
-                sizes="96px"
-                className="object-contain"
-              />
-            </div>
+              initialRotation={{ x: 10, y: -15, z: 4 }}
+              duration={6.8}
+              label="Interactive 3D crystal prism - hover or tap to rotate"
+            />
 
             {/* Layer E2: Small Decorative Iridescent Gem (Top-Right) */}
-            <div
+            <Interactive3DCube
+              src="/images/hero-crystal.png"
+              alt="Mini crystal prism"
+              sizes="48px"
               className="hidden md:block absolute top-8 sm:top-12 right-12 sm:right-20 w-10 sm:w-12 aspect-square z-20 animate-float-delayed drop-shadow-md rotate-12"
-              style={{ animationDuration: "10s" }}
-            >
-              <Image
-                src="/images/hero-crystal.png"
-                alt="Mini crystal prism"
-                fill
-                sizes="48px"
-                className="object-contain opacity-90"
-              />
-            </div>
+              imageClassName="opacity-90"
+              initialRotation={{ x: -8, y: 22, z: 12 }}
+              duration={7.6}
+              label="Interactive mini 3D crystal gem - hover or tap to rotate"
+            />
 
             {/* Layer F: Floating Technology Stack Card (Bottom-Right) */}
             <div
@@ -349,35 +434,46 @@ export function Hero() {
 
             {/* Layer I: Blue Acrylic Paint Splash Accent (Bottom-Right) */}
             <div className="absolute -bottom-6 -right-6 w-40 h-24 bg-gradient-to-tr from-cobalt via-[#173BE6] to-cobalt/80 rounded-full blur-[1px] -rotate-12 -z-10 opacity-80 pointer-events-none" />
-          </div>
+          </motion.div>
 
         </div>
 
         {/* ======================================================== */}
         {/* BOTTOM HERO INFORMATION STRIP                             */}
         {/* ======================================================== */}
-        <div className="mt-8 pt-6 border-t border-hairline flex flex-col md:flex-row items-center justify-between gap-6 font-mono text-xs text-ink-muted">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 pt-6 border-t border-hairline flex flex-col md:flex-row items-center justify-between gap-6 font-mono text-xs text-ink-muted"
+        >
           
           {/* Left: Location & Availability Status */}
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-lime border border-ink/30 animate-pulse" />
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span className="w-2.5 h-2.5 rounded-full bg-lime border border-ink/30 animate-pulse shrink-0" />
             <span className="font-bold text-ink uppercase tracking-wider">
               BASED IN INDIA (IST)
             </span>
-            <span className="sr-only">Kolkata / Howrah, India</span>
             <span className="text-ink-faint">—</span>
-            <span className="uppercase tracking-wider">OPEN TO OPPORTUNITIES</span>
+            <span className="text-ink-muted font-sans text-xs tracking-normal">
+              {siteConfig.location}
+            </span>
+            <span className="text-ink-faint hidden md:inline">—</span>
+            <span className="uppercase tracking-wider hidden md:inline">OPEN TO OPPORTUNITIES</span>
           </div>
 
           {/* Center: Circular Down Arrow & Scroll Prompt */}
           <div className="flex items-center gap-2 text-ink">
-            <a
+            <motion.a
               href="#featured-projects"
+              onClick={handleSmoothExplore}
               aria-label="Scroll to featured projects"
+              whileHover={shouldReduceMotion ? undefined : { y: 2, scale: 1.08 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
               className="w-8 h-8 rounded-full border border-ink/30 flex items-center justify-center hover:bg-ink hover:text-canvas transition-colors shadow-2xs group"
             >
               <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
-            </a>
+            </motion.a>
             <span className="font-bold tracking-widest uppercase text-[11px]">
               SCROLL TO EXPLORE
             </span>
@@ -386,47 +482,75 @@ export function Hero() {
 
           {/* Right: Verified Social Icon Outlined Buttons */}
           <div className="flex items-center gap-2">
-            <a
+            <motion.a
               href={siteConfig.socials.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub Profile"
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: -3, scale: 1.1, boxShadow: "0 0 14px rgba(206, 255, 26, 0.45)" }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="w-7 h-7 rounded border border-ink/30 flex items-center justify-center text-ink hover:bg-ink hover:text-canvas transition-colors"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
               </svg>
-            </a>
+            </motion.a>
 
-            <a
+            <motion.a
               href={siteConfig.socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn Profile"
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: -3, scale: 1.1, boxShadow: "0 0 14px rgba(206, 255, 26, 0.45)" }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="w-7 h-7 rounded border border-ink/30 flex items-center justify-center text-ink hover:bg-ink hover:text-canvas transition-colors"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.65 1.65 0 1 0 0-3.3 1.65 1.65 0 0 0 0 3.3m1.39 9.74v-8.37H5.07v8.37h2.78z" />
               </svg>
-            </a>
+            </motion.a>
 
-            <a
+            <motion.a
               href="https://x.com"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X Profile"
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: -3, scale: 1.1, boxShadow: "0 0 14px rgba(206, 255, 26, 0.45)" }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="w-7 h-7 rounded border border-ink/30 flex items-center justify-center text-ink hover:bg-ink hover:text-canvas transition-colors"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
-            </a>
+            </motion.a>
 
-            <a
+            <motion.a
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram Profile"
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: -3, scale: 1.1, boxShadow: "0 0 14px rgba(206, 255, 26, 0.45)" }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="w-7 h-7 rounded border border-ink/30 flex items-center justify-center text-ink hover:bg-ink hover:text-canvas transition-colors"
             >
               <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
@@ -434,10 +558,10 @@ export function Hero() {
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
               </svg>
-            </a>
+            </motion.a>
           </div>
 
-        </div>
+        </motion.div>
       </Container>
     </section>
   );

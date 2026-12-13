@@ -4,6 +4,7 @@ import { useRef, useState, useEffect, useCallback, useSyncExternalStore } from "
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
 import { projects as allProjects } from "@/data/projects";
 import { FloatingProjectCard } from "./FloatingProjectCard";
 import { Container } from "@/components/layout/Container";
@@ -534,7 +535,13 @@ export function FloatingProjectGallery() {
         {/* ======================================================== */}
         {/* 1. SECTION HEADING & CONTROLS (REFERENCE IMAGE 2)        */}
         {/* ======================================================== */}
-        <div className="space-y-6">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="space-y-6"
+        >
           {/* Section Marker: [ 02 ] —— MY WORK */}
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-ink-muted font-semibold">
             <span>[ 02 ]</span>
@@ -545,7 +552,7 @@ export function FloatingProjectGallery() {
           {/* Headline + Paragraph Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             
-            {/* Left Headline: FEATURED PROJECTS with lime underline & doodle */}
+            {/* Left Headline: FEATURED PROJECTS with animated lime underline & doodle */}
             <div className="lg:col-span-7">
               <div className="relative inline-block">
                 <h2 className="font-sans font-black tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-[5.2rem] leading-[0.92] text-ink uppercase select-none">
@@ -560,7 +567,7 @@ export function FloatingProjectGallery() {
                   </span>
                 </h2>
 
-                {/* Hand-drawn Lime Curved Marker Underline Swoosh */}
+                {/* Hand-drawn Lime Curved Marker Underline Swoosh with Draw-In Reveal */}
                 <svg
                   className="w-full h-4 sm:h-5 text-lime -mt-1 pointer-events-none drop-shadow-2xs"
                   viewBox="0 0 400 20"
@@ -569,7 +576,13 @@ export function FloatingProjectGallery() {
                   strokeWidth="6"
                   strokeLinecap="round"
                 >
-                  <path d="M 5,14 Q 150,2 395,12" />
+                  <motion.path
+                    d="M 5,14 Q 150,2 395,12"
+                    initial={prefersReducedMotion ? false : { pathLength: 0, opacity: 0 }}
+                    whileInView={{ pathLength: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{ duration: 0.85, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  />
                 </svg>
               </div>
             </div>
@@ -588,12 +601,15 @@ export function FloatingProjectGallery() {
             {FILTER_TABS.map((tab) => {
               const isSelected = activeFilter === tab.id;
               return (
-                <button
+                <motion.button
                   key={tab.id}
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-xs font-semibold tracking-wider uppercase transition-all shadow-2xs ${
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-xs font-semibold tracking-wider uppercase transition-all shadow-2xs cursor-pointer ${
                     isSelected
-                      ? "bg-ink text-canvas"
+                      ? "bg-ink text-canvas shadow-sm"
                       : "bg-canvas-pure border border-ink/25 text-ink hover:border-ink"
                   }`}
                 >
@@ -605,11 +621,11 @@ export function FloatingProjectGallery() {
                       }`}
                     />
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* ======================================================== */}
         {/* 2. SPATIAL 3D CARD SHOWCASE (REFERENCE IMAGE 2 DECK)     */}
@@ -743,13 +759,19 @@ export function FloatingProjectGallery() {
               Displaying {projects.length} featured engineering systems
             </span>
 
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-canvas hover:bg-ink/85 rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-sm"
+            <motion.div
+              whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.02 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <span>Explore Complete Work Archive</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+              <Link
+                href="/work"
+                className="group inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-canvas hover:bg-ink/90 rounded-md font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-sm hover:shadow-md"
+              >
+                <span className="hover-underline-rtl">Explore Complete Work Archive</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </motion.div>
           </div>
 
         </div>

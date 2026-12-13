@@ -13,8 +13,8 @@ test.describe("Shared Shell & Homepage E2E", () => {
     await expect(heroHeading).toBeVisible();
     await expect(heroHeading).toContainText("Engineering resilient full-stack systems");
 
-    // Location detail verified
-    await expect(page.getByText("Kolkata / Howrah, India").first()).toBeVisible();
+    // Location detail verified in hero
+    await expect(page.locator("main").getByText("Kolkata / Howrah, India", { exact: true })).toBeVisible();
   });
 
   test("renders shared header and verified internal navigation links", async ({
@@ -29,7 +29,7 @@ test.describe("Shared Shell & Homepage E2E", () => {
     if (await nav.isVisible()) {
       await expect(nav.getByRole("link", { name: "Home" })).toBeVisible();
       await expect(nav.getByRole("link", { name: "Selected Work" })).toBeVisible();
-      await expect(nav.getByRole("link", { name: "Interactive Lab" })).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Experience" })).toBeVisible();
       await expect(nav.getByRole("link", { name: "About" })).toBeVisible();
       await expect(nav.getByRole("link", { name: "Contact" })).toBeVisible();
     }
@@ -82,7 +82,7 @@ test.describe("Shared Shell & Homepage E2E", () => {
     await expect(experienceSection.getByText("Star Performer Award", { exact: true })).toBeVisible();
   });
 
-  test("renders contact section and footer with verified external URLs", async ({
+  test("renders contact section and verifies footer is removed", async ({
     page,
   }) => {
     // Contact CTA
@@ -95,22 +95,21 @@ test.describe("Shared Shell & Homepage E2E", () => {
     });
     await expect(mailLink).toHaveAttribute("href", "mailto:iamskrakib.2005@gmail.com");
 
-    // Footer
-    const footer = page.locator("footer");
-    await expect(footer).toBeVisible();
-    await expect(footer.getByText(/2026 SK RAKIB/)).toBeVisible();
-
-    // Verified GitHub and LinkedIn
-    const githubLink = footer.getByRole("link", { name: /GitHub/i });
+    // Verified GitHub and LinkedIn links in Contact CTA
+    const githubLink = contactSection.getByRole("link", { name: /GitHub/i });
     await expect(githubLink).toHaveAttribute("href", "https://github.com/iammRakib");
     await expect(githubLink).toHaveAttribute("target", "_blank");
 
-    const linkedinLink = footer.getByRole("link", { name: /LinkedIn/i });
+    const linkedinLink = contactSection.getByRole("link", { name: /LinkedIn/i });
     await expect(linkedinLink).toHaveAttribute(
       "href",
       "https://www.linkedin.com/in/skrakib007"
     );
     await expect(linkedinLink).toHaveAttribute("target", "_blank");
+
+    // Global footer removed across all pages
+    const footer = page.locator("footer");
+    await expect(footer).toHaveCount(0);
   });
 
   test("mobile navigation operates with correct open/close and escape behavior", async ({
